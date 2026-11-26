@@ -1,0 +1,12 @@
+services:
+  ia:
+    build: .
+    env_file: .env
+    ports:
+      - "5002:5002"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    environment:
+      UVICORN_PORT: "5002"
+    command: .venv/bin/python -m app --host 0.0.0.0
+
