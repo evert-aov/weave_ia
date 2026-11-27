@@ -176,9 +176,9 @@ class ChatHistoryStore:
         except DuplicateKeyError:
             pass
 
-    async def list_conversations(self, user_id: str) -> list[ConversationSummary]:
+    async def list_conversations(self, user_id: str, limit: int = 200) -> list[ConversationSummary]:
         await self._legacy_thread(user_id)
-        rows = await self.threads.find({"owner": user_id, "deleted": False}).sort("updatedAt", DESCENDING).to_list(length=None)
+        rows = await self.threads.find({"owner": user_id, "deleted": False}).sort("updatedAt", DESCENDING).limit(limit).to_list(length=limit)
         return [ConversationSummary(id=row["id"], title=row["title"], updatedAt=row["updatedAt"]) for row in rows]
 
     async def create_conversation(self, user_id: str, title: str) -> ConversationSummary:

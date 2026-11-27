@@ -317,3 +317,17 @@ class VertexProviderTests(unittest.IsolatedAsyncioTestCase):
             self.assertEqual(mock_post.await_args.kwargs["json"]["generationConfig"]["maxOutputTokens"], 32_768)
         finally:
             await provider.close()
+
+    async def test_rejects_unsupported_or_path_injected_model_names(self):
+        provider = VertexProvider(Settings(_env_file=None, gemini_api_key="test", gcp_project_id="test"))
+        try:
+            for bad_model in ("../evil-model", "gemini-999-ultra", "model?key=leak"):
+                with self.subTest(bad_model=bad_model):
+                    with self.assertRaises(ProviderUnavailable):
+                        await provider.generate(
+                            "Instrucción",
+                            [ChatMessage(role="user", content="Hola")],
+                            model=bad_model,
+                        )
+        finally:
+            await provider.close()

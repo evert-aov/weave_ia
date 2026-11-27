@@ -2,6 +2,7 @@
 
 import hmac
 import logging
+import os
 from contextlib import asynccontextmanager
 
 from fastapi import Depends, FastAPI, Header, HTTPException, Query
@@ -56,7 +57,15 @@ def create_app(service: ChatService | None = None, settings: Settings | None = N
             if provider is not None:
                 await provider.close()
 
-    application = FastAPI(title="Weave AI Service", version="0.1.0", lifespan=lifespan)
+    expose_docs = os.environ.get("ENABLE_IA_DOCS", "").strip().lower() in {"1", "true", "yes"}
+    application = FastAPI(
+        title="Weave AI Service",
+        version="0.1.0",
+        lifespan=lifespan,
+        docs_url="/docs" if expose_docs else None,
+        redoc_url="/redoc" if expose_docs else None,
+        openapi_url="/openapi.json" if expose_docs else None,
+    )
 
     @application.exception_handler(PyMongoError)
     @application.exception_handler(OSError)

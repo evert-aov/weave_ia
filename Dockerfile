@@ -21,4 +21,6 @@ FROM base AS development
 CMD [".venv/bin/python", "-m", "app", "--host", "0.0.0.0", "--reload"]
 
 FROM base AS runner
+RUN useradd --create-home --shell /usr/sbin/nologin appuser && chown -R appuser:appuser /app
+USER appuser
 CMD [".venv/bin/python", "-m", "app", "--host", "0.0.0.0"]

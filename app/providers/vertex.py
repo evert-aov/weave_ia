@@ -162,11 +162,15 @@ class VertexProvider:
         raise ProviderUnavailable("Vertex AI is not configured: GCP_PROJECT_ID is required")
 
     def _resolve_model(self, requested_model: str | None) -> str:
-        """Resuelve el nombre canónico del modelo solicitado o usa el predeterminado."""
+        """Resuelve el nombre canónico del modelo contra la lista blanca soportada."""
         if not requested_model:
-            return self.settings.gemini_model
+            default = (self.settings.gemini_model or "").strip().lower()
+            return SUPPORTED_MODELS.get(default, "gemini-3.8-flash")
         cleaned = requested_model.strip().lower()
-        return SUPPORTED_MODELS.get(cleaned, cleaned)
+        resolved = SUPPORTED_MODELS.get(cleaned)
+        if resolved is None:
+            raise ProviderUnavailable("Requested model is not supported")
+        return resolved
 
     async def generate(
         self,
